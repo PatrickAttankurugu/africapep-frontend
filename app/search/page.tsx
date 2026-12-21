@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { searchPeps, AFRICAN_COUNTRIES, tierColor, type SearchResult } from "@/lib/api";
+import { holdsOffice } from "@/lib/display";
 
 function SearchPageInner() {
   const router = useRouter();
@@ -150,7 +151,7 @@ function SearchPageInner() {
                       {AFRICAN_COUNTRIES[r.nationality] || r.nationality}
                     </td>
                     <td className="px-4 py-3 text-gray-600">
-                      {r.positions[0]?.title || "—"}
+                      {r.positions[0]?.title || "Not recorded"}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border ${tierColor(r.pep_tier)}`}>
@@ -158,8 +159,8 @@ function SearchPageInner() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`text-xs font-medium ${r.is_active ? "text-red-600" : "text-gray-400"}`}>
-                        {r.is_active ? "Active" : "Inactive"}
+                      <span className={`text-xs font-medium ${holdsOffice(r.is_active, r.positions) ? "text-red-600" : "text-gray-400"}`}>
+                        {holdsOffice(r.is_active, r.positions) ? "Holds office" : "No current office"}
                       </span>
                     </td>
                   </tr>

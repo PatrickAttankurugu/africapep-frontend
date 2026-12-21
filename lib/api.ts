@@ -56,6 +56,9 @@ export interface MatchExplanation {
   best_variant_score: number;
   method: string;
   matched_variant: string | null;
+  orthographic?: number | null;
+  phonetic?: number | null;
+  dob_match?: string | null;
 }
 
 export interface ScreenMatch {
@@ -125,7 +128,7 @@ export async function screenName(
   country?: string,
   threshold?: number
 ): Promise<ScreeningResponse> {
-  const body: Record<string, unknown> = { name, threshold: threshold || 0.65 };
+  const body: Record<string, unknown> = { name, threshold: threshold || 0.75 };
   if (country) body.country = country;
 
   return apiFetch(`/api/v1/screen`, {
@@ -182,7 +185,7 @@ export async function batchScreen(
   names: BatchNameEntry[],
   threshold?: number
 ): Promise<BatchScreeningResponse> {
-  const body: Record<string, unknown> = { names, threshold: threshold || 0.65 };
+  const body: Record<string, unknown> = { names, threshold: threshold || 0.75 };
   return apiFetch(`/api/v1/screen/batch`, {
     method: "POST",
     headers: getHeaders(true),
@@ -224,9 +227,9 @@ export const AFRICAN_COUNTRIES: Record<string, string> = {
 
 export function tierLabel(tier: number): string {
   switch (tier) {
-    case 1: return "Tier 1 — Highest Risk";
-    case 2: return "Tier 2 — Elevated Risk";
-    case 3: return "Tier 3 — Standard Risk";
+    case 1: return "Tier 1: highest risk";
+    case 2: return "Tier 2: elevated risk";
+    case 3: return "Tier 3: standard risk";
     default: return `Tier ${tier}`;
   }
 }
