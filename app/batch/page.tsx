@@ -7,7 +7,7 @@ import { exportBatchToCSV } from "@/lib/export";
 
 export default function BatchPage() {
   const [text, setText] = useState("");
-  const [threshold, setThreshold] = useState(0.65);
+  const [threshold, setThreshold] = useState(0.75);
   const [results, setResults] = useState<BatchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -83,10 +83,10 @@ export default function BatchPage() {
               onChange={(e) => setThreshold(Number(e.target.value))}
               className="px-4 py-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
             >
-              <option value={0.5}>50% (Broad)</option>
-              <option value={0.65}>65% (Default)</option>
-              <option value={0.75}>75% (Strict)</option>
-              <option value={0.85}>85% (Exact)</option>
+              <option value={0.65}>65% (broad)</option>
+              <option value={0.75}>75% (default)</option>
+              <option value={0.85}>85% (strict)</option>
+              <option value={0.9}>90% (narrow)</option>
             </select>
           </div>
           <div className="flex items-end flex-1">

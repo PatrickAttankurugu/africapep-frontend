@@ -94,8 +94,8 @@ export default function StatsPage() {
           <p className="text-3xl font-bold text-gray-900">{Object.keys(stats.by_country).length}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <p className="text-sm text-gray-500 mb-1">Source Records</p>
-          <p className="text-3xl font-bold text-gray-900">{stats.sources_count.toLocaleString()}</p>
+          <p className="text-sm text-gray-500 mb-1">Tier 1 PEPs</p>
+          <p className="text-3xl font-bold text-gray-900">{(stats.by_tier?.tier_1 ?? 0).toLocaleString()}</p>
         </div>
       </div>
 
@@ -128,9 +128,9 @@ export default function StatsPage() {
             {Object.entries(stats.by_tier).map(([key, count]) => {
               const tierNum = key.match(/\d/)?.[0] || "?";
               const labels: Record<string, string> = {
-                "1": "Tier 1 — Heads of State, Ministers, Chief Justices",
-                "2": "Tier 2 — MPs, Judges, Ambassadors, SOE Heads",
-                "3": "Tier 3 — Mayors, Magistrates, Local Officials",
+                "1": "Tier 1: heads of state, ministers, chief justices",
+                "2": "Tier 2: MPs, judges, ambassadors, heads of state enterprises",
+                "3": "Tier 3: mayors, magistrates, local officials",
               };
               const colors: Record<string, string> = {
                 "1": "bg-red-500", "2": "bg-amber-500", "3": "bg-blue-500",

@@ -4,11 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { screenName, getStats, AFRICAN_COUNTRIES, tierColor, type ScreenMatch } from "@/lib/api";
 import { exportMatchesToCSV } from "@/lib/export";
+import { atLeast, distinctInstitution, holdsOffice, officeTitle, wikidataUrl } from "@/lib/display";
 
 export default function ScreenPage() {
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
-  const [threshold, setThreshold] = useState(0.65);
+  const [threshold, setThreshold] = useState(0.75);
   const [matches, setMatches] = useState<ScreenMatch[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -51,9 +52,9 @@ export default function ScreenPage() {
           PEP Screening for Africa
         </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Screen any name against <strong>{totalPeps ? `${totalPeps.toLocaleString()}+` : "..."} Politically Exposed Persons</strong> across
-          all <strong>{countryCount || 54} African countries</strong>. Powered by fuzzy matching and graph-based
-          relationship detection.
+          Screen any name against <strong>{totalPeps ? atLeast(totalPeps) : "48,000+"} politically exposed persons</strong> across
+          all <strong>{countryCount || 54} African countries</strong>, drawn from Wikidata and refreshed weekly.
+          Every result shows why it matched.
         </p>
       </div>
 
@@ -94,10 +95,10 @@ export default function ScreenPage() {
               onChange={(e) => setThreshold(Number(e.target.value))}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-white"
             >
-              <option value={0.5}>50% (Broad)</option>
-              <option value={0.65}>65% (Default)</option>
-              <option value={0.75}>75% (Strict)</option>
-              <option value={0.85}>85% (Exact)</option>
+              <option value={0.65}>65% (broad)</option>
+              <option value={0.75}>75% (default)</option>
+              <option value={0.85}>85% (strict)</option>
+              <option value={0.9}>90% (narrow)</option>
             </select>
           </div>
           <div className="md:col-span-2 flex items-end">
@@ -145,9 +146,10 @@ export default function ScreenPage() {
           {matches.length === 0 && (
             <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center">
               <div className="text-4xl mb-3">&#10003;</div>
-              <h3 className="text-lg font-semibold text-green-800 mb-1">Clear — No PEP Match</h3>
+              <h3 className="text-lg font-semibold text-green-800 mb-1">No match at {Math.round(threshold * 100)}% or above</h3>
               <p className="text-green-700 text-sm">
-                &quot;{name}&quot; did not match any Politically Exposed Persons in our database.
+                &quot;{name}&quot; matched no one in this database at this threshold. That is not a clearance: the
+                database holds office holders recorded on Wikidata, and a lower threshold returns more candidates.
               </p>
             </div>
           )}
@@ -187,9 +189,9 @@ export default function ScreenPage() {
                       <div key={i} className="flex items-start gap-2 text-sm">
                         <span className="text-gray-400 mt-0.5">&#9679;</span>
                         <div>
-                          <span className="font-medium text-gray-800">{pos.title}</span>
-                          {pos.institution && (
-                            <span className="text-gray-500"> at {pos.institution}</span>
+                          <span className="font-medium text-gray-800">{officeTitle(pos.title)}</span>
+                          {distinctInstitution(pos.title, pos.institution) && (
+                            <span className="text-gray-500"> at {distinctInstitution(pos.title, pos.institution)}</span>
                           )}
                         </div>
                       </div>
@@ -200,29 +202,33 @@ export default function ScreenPage() {
                 {/* Scoring Breakdown */}
                 {match.explanation && (
                   <div className="mt-3 bg-gray-50 rounded-lg p-3 border border-gray-100">
-                    <p className="text-xs font-medium text-gray-600 mb-2">Match Scoring</p>
+                    <p className="text-xs font-medium text-gray-600 mb-2">Why it matched</p>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                       <div>
-                        <span className="text-gray-400 block">Name Similarity</span>
+                        <span className="text-gray-400 block">Against the main name</span>
                         <span className="font-semibold text-gray-800">
                           {Math.round(match.explanation.name_similarity * 100)}%
                         </span>
                       </div>
-                      <div>
-                        <span className="text-gray-400 block">Best Variant Score</span>
-                        <span className="font-semibold text-gray-800">
-                          {Math.round(match.explanation.best_variant_score * 100)}%
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-gray-400 block">Method</span>
-                        <span className="font-semibold text-gray-800">
-                          {match.explanation.method.replace(/_/g, " ")}
-                        </span>
-                      </div>
+                      {match.explanation.orthographic != null && (
+                        <div>
+                          <span className="text-gray-400 block">Spelling</span>
+                          <span className="font-semibold text-gray-800">
+                            {Math.round(match.explanation.orthographic * 100)}%
+                          </span>
+                        </div>
+                      )}
+                      {match.explanation.phonetic != null && (
+                        <div>
+                          <span className="text-gray-400 block">Sound</span>
+                          <span className="font-semibold text-gray-800">
+                            {Math.round(match.explanation.phonetic * 100)}%
+                          </span>
+                        </div>
+                      )}
                       {match.explanation.matched_variant && (
                         <div>
-                          <span className="text-gray-400 block">Matched Via</span>
+                          <span className="text-gray-400 block">Matched on the name form</span>
                           <span className="font-semibold text-gray-800">
                             {match.explanation.matched_variant}
                           </span>
@@ -233,10 +239,16 @@ export default function ScreenPage() {
                 )}
 
                 <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
-                  <span className={match.is_active ? "text-red-600 font-medium" : "text-gray-400"}>
-                    {match.is_active ? "ACTIVE PEP" : "Inactive"}
+                  <span className={holdsOffice(match.is_active, match.positions) ? "text-red-600 font-medium" : "text-gray-400"}>
+                    {holdsOffice(match.is_active, match.positions) ? "Holds office now" : "No current office on record"}
                   </span>
-                  <span>ID: {match.pep_id.slice(0, 8)}</span>
+                  {wikidataUrl(match.pep_id) ? (
+                    <a href={wikidataUrl(match.pep_id)!} className="font-mono hover:underline" target="_blank" rel="noopener">
+                      {match.pep_id.replace("wd:", "Wikidata ")}
+                    </a>
+                  ) : (
+                    <span className="font-mono">ID {match.pep_id}</span>
+                  )}
                   <Link
                     href={`/pep/${match.pep_id}`}
                     className="text-emerald-600 hover:underline ml-auto"

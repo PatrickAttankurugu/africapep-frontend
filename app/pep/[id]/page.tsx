@@ -13,6 +13,7 @@ import {
   type PepGraph,
 } from "@/lib/api";
 import GraphView from "@/components/GraphView";
+import { distinctInstitution, holdsOffice, officeTitle } from "@/lib/display";
 
 export default function PepDetailPage({
   params,
@@ -133,12 +134,12 @@ export default function PepDetailPage({
           </span>
           <span
             className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-              profile.is_active_pep
+              holdsOffice(profile.is_active_pep, profile.positions)
                 ? "bg-red-50 text-red-700 border-red-200"
                 : "bg-gray-100 text-gray-500 border-gray-200"
             }`}
           >
-            {profile.is_active_pep ? "Active PEP" : "Inactive"}
+            {holdsOffice(profile.is_active_pep, profile.positions) ? "Holds office now" : "No current office on record"}
           </span>
         </div>
       </div>
@@ -234,10 +235,10 @@ export default function PepDetailPage({
                 {profile.positions.map((pos, i) => (
                   <tr key={i} className="hover:bg-gray-50 transition">
                     <td className="px-4 py-3 font-medium text-gray-900">
-                      {pos.title}
+                      {officeTitle(pos.title)}
                     </td>
                     <td className="px-4 py-3 text-gray-600">
-                      {pos.institution || "\u2014"}
+                      {distinctInstitution(pos.title, pos.institution) || "-"}
                     </td>
                     <td className="px-4 py-3 text-gray-600">
                       {AFRICAN_COUNTRIES[pos.country] || pos.country || "\u2014"}
@@ -264,7 +265,7 @@ export default function PepDetailPage({
         </div>
       )}
 
-      {/* Sources — de-duplicated; entries without a URL render as plain text */}
+      {/* Sources, de-duplicated; entries without a URL render as plain text */}
       {profile.sources.length > 0 && (() => {
         const seen = new Set<string>();
         const sources = profile.sources.filter((src) => {
@@ -351,7 +352,7 @@ export default function PepDetailPage({
                 return (
                   <div
                     key={i}
-                    className="flex items-center gap-3 text-sm bg-gray-50 rounded-lg px-4 py-3"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm bg-gray-50 rounded-lg px-4 py-3 min-w-0"
                   >
                     <span className="font-medium text-gray-900">
                       {sourceNode?.label || edge.source}
@@ -359,7 +360,7 @@ export default function PepDetailPage({
                     <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-medium">
                       {edgeLabel(edge)}
                     </span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-gray-900 min-w-0 break-words">
                       {targetNode?.label || edge.target}
                     </span>
                     {targetNode && (
@@ -379,7 +380,7 @@ export default function PepDetailPage({
                 .map((node) => (
                   <div
                     key={node.id}
-                    className="flex items-center gap-3 text-sm bg-gray-50 rounded-lg px-4 py-3"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm bg-gray-50 rounded-lg px-4 py-3 min-w-0"
                   >
                     <span className="font-medium text-gray-900">
                       {node.label}
